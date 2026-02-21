@@ -1,0 +1,25 @@
+
+name: SaaS CI
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: .NET setup
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore & Build API
+        run: |
+          dotnet restore backend
+          dotnet build --no-restore backend
+      - name: Node setup
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Frontend install (no build)
+        run: |
+          cd frontend && npm i --quiet --no-audit --no-fund

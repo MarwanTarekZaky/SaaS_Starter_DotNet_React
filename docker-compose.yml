@@ -1,0 +1,37 @@
+
+services:
+  api:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "8088:8088"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - api_data:/app/data
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: saasdb
+      POSTGRES_USER: saas
+      POSTGRES_PASSWORD: saaspwd
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE: http://localhost:8088
+    depends_on:
+      - api
+volumes:
+  pg_data:
+  api_data:
